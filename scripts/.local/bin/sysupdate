@@ -2,7 +2,7 @@
 # Mise a jour de tous les gestionnaires de paquets du systeme
 
 echo ":: yay (depots officiels + AUR)"
-yay -Syu
+yay -Syu "$@"
 
 if command -v flatpak >/dev/null; then
     echo ":: flatpak"
