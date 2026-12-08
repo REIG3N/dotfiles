@@ -1,0 +1,199 @@
+# Configuration Sway (SwayFX) - rb-laptop
+# Reference complete : man 5 sway
+
+### Variables
+set $mod Mod4
+set $left h
+set $down j
+set $up k
+set $right l
+set $term ghostty
+set $menu rofi -show drun -theme ~/.config/rofi/config.rasi
+
+set $wallpaper /home/ryanb/.cache/wallpaper-actuel
+
+### Demarrage
+exec wpaperd -d
+exec sleep 2 && ln -sf "$(wpaperctl get eDP-1)" /home/ryanb/.cache/wallpaper-actuel
+exec autotiling-rs
+exec sunsetr
+
+# mise a jour systeme au demarrage, sur le workspace 1
+assign [app_id="local.sysupdate"] workspace number 1
+exec ghostty --class=local.sysupdate -e ~/.config/sway/scripts/update.sh
+
+### Ecrans (swaymsg -t get_outputs pour les noms)
+output HDMI-A-1 position 0 -1080
+output eDP-1 position 0 0
+
+### Mise en veille et verrouillage
+exec swayidle -w \
+         timeout 900 'swaylock --image $wallpaper --effect-blur 7x5 --clock --timestr "%H:%M:%S" --datestr "%A %d %B" --indicator-idle-visible --color 1e2326 --ring-color 3c4841 --ring-ver-color a7c080 --ring-wrong-color e67e80 --key-hl-color a7c080 --line-color 1e2326 --inside-color 1e232680 --text-color d3c6aa --text-ver-color a7c080 --text-wrong-color e67e80 --separator-color 00000000' \
+         timeout 1200 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
+         before-sleep 'swaylock --image $wallpaper --effect-blur 7x5 --color 1e2326 --ring-color 3c4841 --key-hl-color a7c080 --inside-color 1e232680 --text-color d3c6aa'
+
+### Entrees
+input type:touchpad {
+    dwt enabled
+    tap disabled
+    natural_scroll disabled
+    middle_emulation enabled
+}
+
+# Alt+Shift bascule entre AZERTY et QWERTY
+input type:keyboard {
+    xkb_layout "fr,us"
+    xkb_options "grp:alt_shift_toggle"
+}
+
+### Raccourcis de base
+bindsym $mod+Return exec $term
+bindsym $mod+q kill
+bindsym $mod+d exec $menu
+bindsym $mod+Escape exec wlogout -l ~/.config/wlogout/layout -s ~/.config/wlogout/style.css
+bindsym $mod+Shift+c exec 'wpaperctl next && sleep 1 && ln -sf "$(wpaperctl get eDP-1)" /home/ryanb/.cache/wallpaper-actuel'; reload
+bindsym $mod+Shift+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
+
+# Super + clic gauche : deplacer ; Super + clic droit : redimensionner
+floating_modifier $mod normal
+
+### Lanceurs par type de programme
+bindsym $mod+w exec qutebrowser
+bindsym $mod+Shift+w exec firefox
+bindsym $mod+x exec ghostty -e yazi
+bindsym $mod+Shift+x exec nautilus
+bindsym $mod+i exec claude-desktop
+bindsym $mod+F1 exec rofi -dmenu -i -p "Raccourcis" < ~/.config/cheatsheet/raccourcis.txt
+
+### Deplacements
+bindsym $mod+$left focus left
+bindsym $mod+$down focus down
+bindsym $mod+$up focus up
+bindsym $mod+$right focus right
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+
+bindsym $mod+Shift+$left move left
+bindsym $mod+Shift+$down move down
+bindsym $mod+Shift+$up move up
+bindsym $mod+Shift+$right move right
+bindsym $mod+Shift+Left move left
+bindsym $mod+Shift+Down move down
+bindsym $mod+Shift+Up move up
+bindsym $mod+Shift+Right move right
+
+### Espaces de travail (rangee AZERTY)
+bindsym $mod+ampersand workspace number 1
+bindsym $mod+eacute workspace number 2
+bindsym $mod+quotedbl workspace number 3
+bindsym $mod+apostrophe workspace number 4
+bindsym $mod+parenleft workspace number 5
+bindsym $mod+minus workspace number 6
+bindsym $mod+egrave workspace number 7
+bindsym $mod+underscore workspace number 8
+bindsym $mod+ccedilla workspace number 9
+bindsym $mod+agrave workspace number 10
+
+bindsym $mod+Shift+ampersand move container to workspace number 1
+bindsym $mod+Shift+eacute move container to workspace number 2
+bindsym $mod+Shift+quotedbl move container to workspace number 3
+bindsym $mod+Shift+apostrophe move container to workspace number 4
+bindsym $mod+Shift+parenleft move container to workspace number 5
+bindsym $mod+Shift+minus move container to workspace number 6
+bindsym $mod+Shift+egrave move container to workspace number 7
+bindsym $mod+Shift+underscore move container to workspace number 8
+bindsym $mod+Shift+ccedilla move container to workspace number 9
+bindsym $mod+Shift+agrave move container to workspace number 10
+
+### Disposition (autotiling gere les decoupes)
+# Super+S empile deux fenetres, Super+E revient a la mosaique
+bindsym $mod+s layout stacking
+bindsym $mod+e layout toggle split
+bindsym $mod+f fullscreen
+bindsym $mod+Shift+space floating toggle
+bindsym $mod+space focus mode_toggle
+bindsym $mod+a focus parent
+
+### Scratchpad
+bindsym $mod+Shift+F12 move scratchpad
+bindsym $mod+F12 scratchpad show
+
+### Redimensionnement (Super+R, puis hjkl ou fleches, Echap pour sortir)
+mode "resize" {
+    bindsym $left resize shrink width 10px
+    bindsym $down resize grow height 10px
+    bindsym $up resize shrink height 10px
+    bindsym $right resize grow width 10px
+    bindsym Left resize shrink width 10px
+    bindsym Down resize grow height 10px
+    bindsym Up resize shrink height 10px
+    bindsym Right resize grow width 10px
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+}
+bindsym $mod+r mode "resize"
+
+### Touches multimedia
+bindsym --locked XF86AudioMute exec pactl set-sink-mute \@DEFAULT_SINK@ toggle
+bindsym --locked XF86AudioLowerVolume exec pactl set-sink-volume \@DEFAULT_SINK@ -5%
+bindsym --locked XF86AudioRaiseVolume exec pactl set-sink-volume \@DEFAULT_SINK@ +5%
+bindsym --locked XF86AudioMicMute exec pactl set-source-mute \@DEFAULT_SOURCE@ toggle
+bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
+bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
+
+### Clavier Corne : clic molette droite (F14) = température, touche lune (F13) = notice du layout
+bindsym XF86Launch5 exec ~/.config/sway/scripts/gamma-cycle.sh
+bindsym F14 exec ~/.config/sway/scripts/gamma-cycle.sh
+bindsym XF86Launch6 exec ~/.config/sway/scripts/gamma-cycle.sh -200
+bindsym F15 exec ~/.config/sway/scripts/gamma-cycle.sh -200
+bindsym XF86Launch7 exec ~/.config/sway/scripts/gamma-cycle.sh +200
+bindsym F16 exec ~/.config/sway/scripts/gamma-cycle.sh +200
+bindsym XF86Tools exec ~/.config/sway/scripts/notice.sh
+bindsym F13 exec ~/.config/sway/scripts/notice.sh
+for_window [app_id="imv"] floating enable, resize set 95 ppt 90 ppt, move position center
+
+### Captures d'ecran
+bindsym $mod+F11 exec grim /tmp/screenshot.png && swappy -f /tmp/screenshot.png
+bindsym $mod+Shift+F11 exec grim -g "$(slurp)" /tmp/screenshot.png && swappy -f /tmp/screenshot.png
+
+### Barre d'etat
+bar {
+    swaybar_command waybar
+}
+
+### Regles de fenetres
+for_window [app_id="wlogout"] blur enable
+for_window [app_id="wlogout"] floating enable
+for_window [app_id="org.gnome.Nautilus"] blur enable
+for_window [app_id="org.gnome.Nautilus"] opacity 0.65
+
+### SwayFX
+blur enable
+blur_passes 3
+blur_radius 5
+default_dim_inactive 0.1
+corner_radius 16
+gaps inner 4
+gaps outer 4
+titlebar_border_thickness 0
+default_border pixel 2
+default_floating_border pixel 2
+
+# Couleurs Everforest
+# class                 border    bg        text      indicator child_border
+client.focused          #a7c080   #2e383c   #a7c080   #a7c080   #a7c080
+client.unfocused        #272e33   #1e2326   #859289   #272e33   #272e33
+client.focused_inactive #2e383c   #1e2326   #859289   #2e383c   #2e383c
+client.urgent           #e67e80   #1e2326   #e67e80   #e67e80   #e67e80
+
+seat seat0 xcursor_theme everforest-cursors 32
+focus_follows_mouse no
+
+include /etc/sway/config.d/*
+xwayland enable
+
+   exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
+
+bindsym $mod+Shift+a exec systemctl --user restart pipewire pipewire-pulse wireplumber

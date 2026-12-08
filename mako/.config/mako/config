@@ -1,0 +1,23 @@
+# Notifications - theme Everforest (meme palette que waybar/rofi/wlogout)
+font=FiraCode Nerd Font 11
+background-color=#2e383c
+text-color=#d3c6aa
+border-color=#a7c080
+border-size=2
+padding=10
+width=350
+default-timeout=5000
+progress-color=over #3c4841
+
+# Meme ecart que les fenetres sway
+# (gaps outer 4 + gaps inner 4 = 8 px du bord et sous waybar)
+outer-margin=8
+margin=0,0,8,0
+border-radius=12
+
+[urgency=low]
+border-color=#3c4841
+
+[urgency=critical]
+border-color=#e67e80
+default-timeout=0
